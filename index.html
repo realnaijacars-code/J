@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NatWest Business Builder — Grant Application</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    window.tailwind = window.tailwind || {};
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              DEFAULT: '#5A287D',
+              dark: '#431C5E',
+              light: '#74389E',
+              soft: '#F5F3FF',
+              border: '#DDD6FE'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --brand: #5A287D;
+      --brand-dark: #431C5E;
+      --brand-soft: #F5F3FF;
+      --brand-border: #DDD6FE;
+      --modal-bg: #5A287D;
+      --modal-border: #431C5E;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #0F172A;
+      background-color: #F5EDFA;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .is-loading-state {
+      opacity: 0.42;
+      filter: blur(2px);
+      background-color: rgba(90, 40, 125, 0.72);
+      pointer-events: none;
+      transition: opacity 0.25s ease, filter 0.25s ease, background-color 0.25s ease;
+      user-select: none;
+    }
+
+    .modal-light-loading {
+      background-color: rgba(255, 255, 255, 0.75);
+    }
+
+    .legal-scroll-frame {
+      height: 20rem; /* 320px */
+      border-radius: 0.75rem; /* rounded-xl */
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background-color: rgba(67, 28, 94, 0.8);
+      overflow: hidden;
+      padding: 6px 4px 6px 0;
+      margin-bottom: 1.25rem;
+    }
+
+    .legal-scroll {
+      height: 100%;
+      overflow-y: auto;
+      padding: 0.625rem 0.875rem 0.625rem 1.25rem;
+      scrollbar-width: thin;
+      scrollbar-color: #A86FD1 #431C5E;
+    }
+
+    .legal-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .legal-scroll::-webkit-scrollbar-track {
+      background: #431C5E;
+      border-radius: 999px;
+      margin: 4px 0;
+    }
+    .legal-scroll::-webkit-scrollbar-thumb {
+      background: #A86FD1;
+      border-radius: 999px;
+    }
+    .legal-scroll::-webkit-scrollbar-thumb:hover {
+      background: #C497E6;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="font-sans text-slate-900 antialiased min-h-screen flex flex-col" style="background-color: #F5EDFA;">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 border-b border-[#431C5E]" style="background-color: #5A287D;">
+    <div class="relative max-w-2xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-center">
+      <a
+        href="https://www.natwest.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center justify-center gap-2.5 min-w-0 hover:opacity-90 transition"
+      >
+        <div class="w-7 h-7 rounded-md bg-[#431C5E] flex items-center justify-center p-1 shrink-0">
+          <div id="header-logo-slot" class="h-full w-full flex items-center justify-center"></div>
+        </div>
+        <span id="header-brand-name" class="font-bold text-white text-sm sm:text-base tracking-tight truncate">NatWest</span>
+      </a>
+
+      <button
+        id="btn-open-menu"
+        type="button"
+        aria-label="Open menu"
+        class="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-lg text-white hover:bg-white/10 active:scale-[0.97] transition"
+      >
+        <span class="flex flex-col gap-[3px] w-3.5">
+          <span class="block h-[2px] w-full bg-white rounded-full"></span>
+          <span class="block h-[2px] w-full bg-white rounded-full"></span>
+          <span class="block h-[2px] w-full bg-white rounded-full"></span>
+        </span>
+        <span class="text-[11px] font-medium leading-none tracking-tight">Menu</span>
+      </button>
+    </div>
+    <div class="w-full h-1 bg-[#431C5E]">
+      <div id="progress-bar" class="h-full transition-all duration-300 ease-out" style="width: 6%; background-color: #FFFFFF;"></div>
+    </div>
+  </header>
+
+  <!-- NatWest Group Navigation Drawer -->
+  <div id="nav-menu-overlay" class="hidden fixed inset-0 z-50 flex flex-col text-white overflow-y-auto" style="background-color: #5A287D;" role="dialog" aria-modal="true" aria-label="NatWest Group Menu">
+    <div class="w-full max-w-2xl mx-auto px-5 pt-5 pb-4 flex items-center justify-between">
+      <a
+        href="https://www.natwest.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        onclick="closeNavMenu();"
+        class="flex items-center gap-2.5 hover:opacity-90 transition"
+      >
+        <div class="w-7 h-7 rounded-md bg-[#431C5E] flex items-center justify-center p-1">
+          <div id="drawer-logo-slot" class="h-full w-full flex items-center justify-center"></div>
+        </div>
+        <span class="text-base font-semibold tracking-tight text-white">NatWest</span>
+      </a>
+      <button
+        id="btn-close-menu"
+        type="button"
+        aria-label="Close menu"
+        class="w-8 h-8 rounded-md border border-white/80 flex items-center justify-center text-white hover:bg-white/10 active:scale-[0.96] transition"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="w-full max-w-2xl mx-auto px-5 py-2 divide-y divide-white/15 flex-1">
+      <a href="https://www.natwestgroup.com/who-we-are.html" target="_blank" rel="noopener noreferrer" onclick="closeNavMenu();" class="py-5 flex items-center justify-between text-lg font-medium text-white hover:opacity-85 transition">
+        <span>Who we are</span>
+        <svg class="w-5 h-5 text-white/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+      </a>
+      <a href="https://www.natwestgroup.com/sustainability.html" target="_blank" rel="noopener noreferrer" onclick="closeNavMenu();" class="py-5 flex items-center justify-between text-lg font-medium text-white hover:opacity-85 transition">
+        <span>Sustainability</span>
+        <svg class="w-5 h-5 text-white/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+      </a>
+      <a href="https://investors.natwestgroup.com/" target="_blank" rel="noopener noreferrer" onclick="closeNavMenu();" class="py-5 flex items-center justify-between text-lg font-medium text-white hover:opacity-85 transition">
+        <span>Investors</span>
+        <svg class="w-5 h-5 text-white/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+      </a>
+      <a href="https://www.natwestgroup.com/news-and-insights.html" target="_blank" rel="noopener noreferrer" onclick="closeNavMenu();" class="py-5 flex items-center justify-between text-lg font-medium text-white hover:opacity-85 transition">
+        <span>News &amp; Insights</span>
+        <svg class="w-5 h-5 text-white/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+      </a>
+      <a href="https://www.natwestgroup.com/careers-at-natwest-group.html" target="_blank" rel="noopener noreferrer" onclick="closeNavMenu();" class="py-5 flex items-center justify-between text-lg font-medium text-white hover:opacity-85 transition">
+        <span>Careers</span>
+      </a>
+
+      <div class="py-2 divide-y divide-white/15">
+        <a href="https://www.onlinebanking.natwest.com/default.aspx" target="_blank" rel="noopener noreferrer" onclick="closeNavMenu();" class="py-5 flex items-center gap-3 text-lg font-medium text-white hover:opacity-85 transition">
+          <span>Online Banking</span>
+          <svg class="w-4 h-4 text-white/90" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
+          </svg>
+        </a>
+        <a href="https://www.natwestgroup.com/who-we-are/contact-us.html" target="_blank" rel="noopener noreferrer" onclick="closeNavMenu();" class="py-5 flex items-center gap-3 text-lg font-medium text-white hover:opacity-85 transition">
+          <span>Contact us</span>
+          <svg class="w-4 h-4 text-white/90" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
+          </svg>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Main Content Container -->
+  <main id="main-container" class="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+    <!-- Validation Banner (reserved for non-field errors) -->
+    <div id="error-banner" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2.5 shadow-sm" role="alert">
+      <svg class="w-5 h-5 shrink-0 mt-0.5 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.007v.008H12v-.008zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span id="error-message">Please complete all required fields before continuing.</span>
+    </div>
+
+    <!-- Form / Step Modal Card -->
+    <div id="card-container" class="relative w-full rounded-2xl border border-[#431C5E] text-white shadow-lg overflow-hidden" style="background-color: #5A287D;">
+      <div id="step-content" class="p-6 sm:p-8 transition-all duration-200"></div>
+
+      <div id="nav-footer" class="hidden px-6 sm:px-8 py-4 border-t border-[#431C5E] flex items-center justify-between gap-3" style="background-color: #4A2067;">
+        <button
+          id="btn-back"
+          type="button"
+          class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold bg-white hover:bg-purple-50 active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed"
+          style="color: #5A287D;"
+        >
+          Back
+        </button>
+
+        <button
+          id="btn-next"
+          type="button"
+          style="background-color: #FFFFFF; color: #5A287D;"
+          class="inline-flex items-center justify-center px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-purple-50 active:scale-[0.98] transition shadow-sm disabled:opacity-80 disabled:cursor-not-allowed"
+        >
+          <span id="btn-next-label">Continue</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Legal Footer -->
+  <footer class="mt-auto border-t border-[#431C5E]" style="background-color: #5A287D;">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 min-h-16 py-3 flex items-center justify-center text-center">
+      <p class="text-xs text-white leading-relaxed">
+        Copyright © National Westminster Bank plc 2026. Registered office: 250 Bishopsgate, London, EC2M 4AA.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Data Processing Consent Modal -->
+  <div id="consent-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="consent-modal-title">
+    <div class="relative my-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl overflow-hidden">
+      <div id="modal-body-content" class="p-6 transition-all duration-200 text-center">
+
+        <label id="modal-consent-label" class="mt-4 flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer transition hover:border-[#5A287D]/40 text-left">
+          <input
+            id="modal-consent-checkbox"
+            type="checkbox"
+            required
+            aria-required="true"
+            class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#5A287D] shrink-0"
+          />
+          <span class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            I agree to the processing of my personal data by NatWest Bank to assess my grant application and respond to my inquiry. I understand that I can withdraw my consent at any time. <span class="text-red-600 font-bold">*</span>
+          </span>
+        </label>
+
+        <p id="modal-consent-error" class="hidden mt-2.5 text-xs font-medium text-red-600" role="alert">
+          Please check the consent box before submitting your application.
+        </p>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-2.5" style="background-color: #FFFFFF;">
+        <button
+          id="btn-modal-cancel"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-[#5A287D]/30 hover:bg-[#F5F3FF] active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed"
+          style="background-color: #FFFFFF; color: #5A287D;"
+        >
+          Cancel
+        </button>
+        <button
+          id="btn-modal-confirm"
+          type="button"
+          style="background-color: #5A287D; color: #FFFFFF;"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold hover:opacity-95 active:scale-[0.98] transition shadow-sm disabled:opacity-80 disabled:cursor-not-allowed"
+        >
+          Agree &amp; Submit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LOGO_SVG = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="20 0 338 286" class="h-full w-auto" role="img" aria-label="NatWest Bank Logo"><path d="M245.803 225.417l47.016 80.939 46.644-81.173-46.787-80.717z" fill="none"/><path d="M212.295 283.433h93.785l46.644-80.36-46.644-81.32-47.016 81.32H165.12z" fill="none"/><path d="M165.12 203.073l47.175 80.36h93.785l-47.016-80.36z" fill="#e40420"/><path d="M306.08 121.753l46.644 81.32-46.644 80.36-47.016-80.36z" fill="#d10917"/><path d="M95.413 80.67h93.547L235.721 0H141.92z" fill="#e40420"/><path d="M235.721 0l46.763 80.67-46.763 81.013L188.96 80.67z" fill="#d10917"/><path d="M71.446 121.753l-46.355 81.32h93.535l46.494-81.32z" fill="#e40420"/><path d="M25.091 203.073l46.355 80.36h93.674l-46.494-80.36z" fill="#d10917"/></svg>
+    `;
+
+    const CONFIG = {
+      FORMSUBMIT_EMAIL: "asterrt187@gmail.com", // Replace with your email (or FormSubmit alias after activation)
+      HEADER_BRAND_NAME: "NatWest",
+      BRAND_NAME: "NatWest Business Builder",
+      COMPANY_NAME: "NatWest Bank",
+      MIN_FEE_TEXT: "0.5% of total grant award / £200.00 minimum fee",
+      WEBSITE_URL: "https://www.natwest.com/business/insights/businessbuilder/access-to-funding-nw/find-your-funding.html#https://www.find-government-grants.service.gov.uk/grants",
+      TRANSITION_DELAY_MS: 1500,
+      SUBMIT_DELAY_MS: 8000,
+      RESET_DELAY_MS: 5000
+    };
+
+    const state = {
+      currentStep: 1,
+      history: [],
+      isLoading: false,
+      fieldErrors: {},
+      data: {
+        fundingType: "",
+        termsAgreed: false,
+        fullName: "",
+        gender: "",
+        dob: "",
+        phone: "",
+        email: "",
+        address: "",
+        employmentStatus: "",
+        occupation: "",
+        income: "",
+        projectType: "",
+        projectTitle: "",
+        targetLocation: "",
+        budgetRange: "",
+        exactAmount: "",
+        directCosts: "",
+        operationalCosts: "",
+        personnelCosts: "",
+        objectives: "",
+        publicBenefit: "",
+        monitoringEvaluation: "",
+        sustainability: "",
+        dataConsent: false
+      }
+    };
+
+    const FUNDING_OPTIONS = [
+      { id: "Loan Funding", desc: "Fixed or variable rate business loans" },
+      { id: "Grant Funding", desc: "Non-repayable funding for qualifying projects" },
+      { id: "Accelerator Funding", desc: "Seed capital paired with mentorship" },
+      { id: "Crowd Funding", desc: "Raise capital from a broad base of backers" },
+      { id: "Equity Investment", desc: "Funding in exchange for company shares" },
+      { id: "Initial Public Offering", desc: "Public listing and institutional capital" }
+    ];
+
+    const BUDGET_RANGES = [
+      "£10,000 to £49,999",
+      "£50,000 to £249,999",
+      "£250,000 to £999,999",
+      "£1 million to £4.9 million",
+      "£5 million plus"
+    ];
+
+    const elMain = document.getElementById("main-container");
+    const elBrand = document.getElementById("header-brand-name");
+    const elHeaderLogoSlot = document.getElementById("header-logo-slot");
+    const elDrawerLogoSlot = document.getElementById("drawer-logo-slot");
+    const elProgress = document.getElementById("progress-bar");
+    const elContent = document.getElementById("step-content");
+    const elFooter = document.getElementById("nav-footer");
+    const elBtnBack = document.getElementById("btn-back");
+    const elBtnNext = document.getElementById("btn-next");
+    const elBtnNextLabel = document.getElementById("btn-next-label");
+    const elErrorBanner = document.getElementById("error-banner");
+    const elErrorMessage = document.getElementById("error-message");
+
+    const elBtnOpenMenu = document.getElementById("btn-open-menu");
+    const elBtnCloseMenu = document.getElementById("btn-close-menu");
+    const elNavMenuOverlay = document.getElementById("nav-menu-overlay");
+
+    const elConsentModal = document.getElementById("consent-modal");
+    const elModalBodyContent = document.getElementById("modal-body-content");
+    const elModalCheckbox = document.getElementById("modal-consent-checkbox");
+    const elModalConsentLabel = document.getElementById("modal-consent-label");
+    const elModalError = document.getElementById("modal-consent-error");
+    const elBtnModalCancel = document.getElementById("btn-modal-cancel");
+    const elBtnModalConfirm = document.getElementById("btn-modal-confirm");
+
+    document.title = `${CONFIG.BRAND_NAME} — Grant Application`;
+    elBrand.textContent = CONFIG.HEADER_BRAND_NAME;
+    elHeaderLogoSlot.innerHTML = LOGO_SVG;
+    elDrawerLogoSlot.innerHTML = LOGO_SVG;
+
+    function openNavMenu() {
+      elNavMenuOverlay.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeNavMenu() {
+      elNavMenuOverlay.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    elBtnOpenMenu.addEventListener("click", openNavMenu);
+    elBtnCloseMenu.addEventListener("click", closeNavMenu);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !elNavMenuOverlay.classList.contains("hidden")) {
+        closeNavMenu();
+      }
+    });
+
+    function showError(msg, focusId = "") {
+      elErrorMessage.textContent = msg;
+      elErrorBanner.classList.remove("hidden");
+      elErrorBanner.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (focusId) {
+        const target = document.getElementById(focusId);
+        if (target && typeof target.focus === "function") {
+          setTimeout(() => target.focus(), 150);
+        }
+      }
+    }
+
+    function clearError() {
+      elErrorBanner.classList.add("hidden");
+    }
+
+    function clearFieldErrors() {
+      state.fieldErrors = {};
+    }
+
+    function showInlineFieldError(fieldKey, msg, scrollTargetId = "") {
+      state.fieldErrors = { [fieldKey]: msg };
+      clearError();
+      render();
+
+      const target =
+        (scrollTargetId && document.getElementById(scrollTargetId)) ||
+        document.getElementById(`err-${fieldKey}`) ||
+        document.getElementById(fieldKey);
+
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (typeof target.focus === "function" && target.id === fieldKey) {
+          setTimeout(() => target.focus(), 150);
+        }
+      }
+    }
+
+    function renderFieldError(fieldKey) {
+      const msg = state.fieldErrors[fieldKey];
+      if (!msg) return "";
+      return `
+        <p id="err-${escapeHtml(fieldKey)}" class="mt-2 text-xs font-medium text-red-200 flex items-center gap-1.5" role="alert">
+          <svg class="w-4 h-4 shrink-0 text-red-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.007v.008H12v-.008zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>${escapeHtml(msg)}</span>
+        </p>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function hasText(val) {
+      return String(val || "").trim().length > 0;
+    }
+
+    function isValidEmail(val) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val || "").trim());
+    }
+
+    function isValidPhone(val) {
+      const digits = String(val || "").replace(/\D/g, "");
+      return digits.length >= 7;
+    }
+
+    function validateStep(step) {
+      const d = state.data;
+
+      switch (step) {
+        case 4:
+          if (!d.termsAgreed) {
+            return { ok: false, field: "termsAgreed", msg: "Please check the agreement box to continue.", scrollId: "terms-agree-label" };
+          }
+          return { ok: true };
+
+        case 6:
+          if (!hasText(d.fullName)) return { ok: false, field: "fullName", msg: "Please enter your full name.", focusId: "fullName" };
+          if (!hasText(d.gender)) return { ok: false, field: "gender", msg: "Please select a gender option.", scrollId: "gender-group" };
+          if (!hasText(d.dob)) return { ok: false, field: "dob", msg: "Please enter your date of birth.", focusId: "dob" };
+          if (!isValidPhone(d.phone)) return { ok: false, field: "phone", msg: "Please enter a valid active phone number.", focusId: "phone" };
+          if (!isValidEmail(d.email)) return { ok: false, field: "email", msg: "Please enter a valid email address.", focusId: "email" };
+          if (!hasText(d.address)) return { ok: false, field: "address", msg: "Please enter your home address.", focusId: "address" };
+          return { ok: true };
+
+        case 7:
+          if (!hasText(d.employmentStatus)) return { ok: false, field: "employmentStatus", msg: "Please select your employment status.", scrollId: "employment-group" };
+          if (!hasText(d.occupation)) return { ok: false, field: "occupation", msg: "Please enter your occupation.", focusId: "occupation" };
+          return { ok: true };
+
+        case 8:
+          if (!hasText(d.projectType)) return { ok: false, field: "projectType", msg: "Please select whether this is a new or existing project.", scrollId: "project-type-group" };
+          if (!hasText(d.projectTitle)) return { ok: false, field: "projectTitle", msg: "Please enter your project title.", focusId: "projectTitle" };
+          if (!hasText(d.targetLocation)) return { ok: false, field: "targetLocation", msg: "Please enter the target location.", focusId: "targetLocation" };
+          if (!hasText(d.budgetRange)) return { ok: false, field: "budgetRange", msg: "Please select a total budget range.", scrollId: "budget-range-group" };
+          if (!hasText(d.exactAmount)) return { ok: false, field: "exactAmount", msg: "Please enter the exact amount requested.", focusId: "exactAmount" };
+          return { ok: true };
+
+        case 9:
+          if (!hasText(d.directCosts)) return { ok: false, field: "directCosts", msg: "Please provide your direct project costs.", focusId: "directCosts" };
+          if (!hasText(d.operationalCosts)) return { ok: false, field: "operationalCosts", msg: "Please provide your operational/logistics costs.", focusId: "operationalCosts" };
+          if (!hasText(d.personnelCosts)) return { ok: false, field: "personnelCosts", msg: "Please provide your personnel costs.", focusId: "personnelCosts" };
+          return { ok: true };
+
+        case 10:
+          if (!hasText(d.objectives)) return { ok: false, field: "objectives", msg: "Please describe your project objectives.", focusId: "objectives" };
+          if (!hasText(d.publicBenefit)) return { ok: false, field: "publicBenefit", msg: "Please explain the public benefit of your project.", focusId: "publicBenefit" };
+          if (!hasText(d.monitoringEvaluation)) return { ok: false, field: "monitoringEvaluation", msg: "Please explain your monitoring and evaluation plan.", focusId: "monitoringEvaluation" };
+          if (!hasText(d.sustainability)) return { ok: false, field: "sustainability", msg: "Please describe how the project will remain sustainable.", focusId: "sustainability" };
+          return { ok: true };
+
+        default:
+          return { ok: true };
+      }
+    }
+
+    async function submitApplicationToFormSubmit() {
+      const email = String(CONFIG.FORMSUBMIT_EMAIL || "").trim();
+      if (!email || email === "YOUR_EMAIL_HERE") {
+        throw new Error("FormSubmit email is not configured yet.");
+      }
+
+      const d = state.data;
+      const payload = {
+        _subject: `NatWest Grant Application — ${d.projectTitle || d.fullName || "Applicant"}`,
+        _template: "table",
+        _replyto: d.email || "",
+        funding_type: d.fundingType,
+        terms_agreed: d.termsAgreed ? "Yes" : "No",
+        full_name: d.fullName,
+        gender: d.gender,
+        date_of_birth: d.dob,
+        phone: d.phone,
+        email: d.email,
+        address: d.address,
+        employment_status: d.employmentStatus,
+        occupation: d.occupation,
+        income: d.income,
+        project_type: d.projectType,
+        project_title: d.projectTitle,
+        target_location: d.targetLocation,
+        budget_range: d.budgetRange,
+        exact_amount_requested: d.exactAmount,
+        direct_costs: d.directCosts,
+        operational_costs: d.operationalCosts,
+        personnel_costs: d.personnelCosts,
+        objectives: d.objectives,
+        public_benefit: d.publicBenefit,
+        monitoring_evaluation: d.monitoringEvaluation,
+        sustainability: d.sustainability,
+        data_consent: d.dataConsent ? "Yes" : "No"
+      };
+
+      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false || json.success === "false") {
+        throw new Error(json.message || "Submission failed.");
+      }
+      return json;
+    }
+
+    function runWithDelay(callback, clickedBtn = null, blurTarget = elContent, delayMs = CONFIG.TRANSITION_DELAY_MS) {
+      if (state.isLoading) return;
+      state.isLoading = true;
+      clearError();
+      clearFieldErrors();
+
+      const isLightModal = blurTarget === elModalBodyContent;
+      if (blurTarget) {
+        blurTarget.classList.add("is-loading-state");
+        if (isLightModal) blurTarget.classList.add("modal-light-loading");
+      }
+
+      const allButtons = Array.from(document.querySelectorAll("button"));
+      allButtons.forEach(btn => {
+        btn.disabled = true;
+      });
+
+      setTimeout(() => {
+        if (blurTarget) {
+          blurTarget.classList.remove("is-loading-state");
+          if (isLightModal) blurTarget.classList.remove("modal-light-loading");
+        }
+        allButtons.forEach(btn => {
+          btn.disabled = false;
+        });
+        state.isLoading = false;
+        callback();
+      }, delayMs);
+    }
+
+    function getProgressPercent(step) {
+      const map = {
+        1: 6, 2: 14, 18: 14, 3: 24, 4: 34, 5: 44,
+        6: 56, 7: 66, 8: 76, 9: 86, 10: 94, 99: 100
+      };
+      return map[step] ?? 50;
+    }
+
+    function goToStep(step, pushHistory = true) {
+      clearError();
+      clearFieldErrors();
+      if (pushHistory && state.currentStep !== step) {
+        state.history.push(state.currentStep);
+      }
+      state.currentStep = step;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goBack() {
+      if (state.history.length > 0) {
+        runWithDelay(() => {
+          state.currentStep = state.history.pop();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }, elBtnBack, elContent);
+      }
+    }
+
+    function openConsentModal() {
+      elModalCheckbox.checked = state.data.dataConsent;
+      updateModalCheckboxStyle();
+      elModalError.classList.add("hidden");
+      elConsentModal.classList.remove("hidden");
+      elConsentModal.scrollTop = 0;
+    }
+
+    function closeConsentModal() {
+      if (state.isLoading) return;
+      elConsentModal.classList.add("hidden");
+    }
+
+    function updateModalCheckboxStyle() {
+      if (elModalCheckbox.checked) {
+        elModalConsentLabel.classList.remove("border-slate-200", "bg-slate-50");
+        elModalConsentLabel.classList.add("border-[#5A287D]", "bg-[#F5F3FF]");
+      } else {
+        elModalConsentLabel.classList.add("border-slate-200", "bg-slate-50");
+        elModalConsentLabel.classList.remove("border-[#5A287D]", "bg-[#F5F3FF]");
+      }
+    }
+
+    elModalCheckbox.addEventListener("change", () => {
+      state.data.dataConsent = elModalCheckbox.checked;
+      updateModalCheckboxStyle();
+      if (elModalCheckbox.checked) elModalError.classList.add("hidden");
+    });
+
+    elBtnModalCancel.addEventListener("click", closeConsentModal);
+
+    elBtnModalConfirm.addEventListener("click", async () => {
+      if (state.isLoading) return;
+      state.data.dataConsent = elModalCheckbox.checked;
+      if (!state.data.dataConsent) {
+        updateModalCheckboxStyle();
+        elModalError.classList.remove("hidden");
+        elModalCheckbox.focus();
+        return;
+      }
+      elModalError.classList.add("hidden");
+
+      state.isLoading = true;
+      elModalBodyContent.classList.add("is-loading-state", "modal-light-loading");
+      const allButtons = Array.from(document.querySelectorAll("button"));
+      allButtons.forEach(btn => { btn.disabled = true; });
+
+      try {
+        await submitApplicationToFormSubmit();
+        setTimeout(() => {
+          elModalBodyContent.classList.remove("is-loading-state", "modal-light-loading");
+          allButtons.forEach(btn => { btn.disabled = false; });
+          state.isLoading = false;
+          elConsentModal.classList.add("hidden");
+          goToStep(99);
+        }, CONFIG.SUBMIT_DELAY_MS);
+      } catch (err) {
+        elModalBodyContent.classList.remove("is-loading-state", "modal-light-loading");
+        allButtons.forEach(btn => { btn.disabled = false; });
+        state.isLoading = false;
+        elModalError.textContent = err && err.message
+          ? `Could not send application: ${err.message}`
+          : "Could not send application. Please check your connection and try again.";
+        elModalError.classList.remove("hidden");
+      }
+    });
+
+    function renderSectionHeader(title, subtitle) {
+      return `
+        <div class="mb-6">
+          <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">${escapeHtml(title)}</h1>
+          ${subtitle ? `<p class="mt-1.5 text-sm text-white leading-relaxed">${escapeHtml(subtitle)}</p>` : ""}
+        </div>
+      `;
+    }
+
+    function renderRequiredStar(required) {
+      return required ? `<span class="text-red-300 font-bold ml-0.5" aria-hidden="true">*</span>` : "";
+    }
+
+    window.highlightFundingCard = function (cardEl) {
+      const container = cardEl && cardEl.parentElement;
+      if (!container) return;
+
+      container.querySelectorAll("[data-funding-card]").forEach((el) => {
+        el.style.borderColor = "rgba(255, 255, 255, 0.25)";
+        el.style.backgroundColor = "rgba(74, 32, 103, 0.8)";
+      });
+
+      cardEl.style.borderColor = "#FFFFFF";
+      cardEl.style.backgroundColor = "#431C5E";
+    };
+
+    function renderFundingOptionCard(value, label, desc, selected, onSelectCode) {
+      const borderColor = selected ? "#FFFFFF" : "rgba(255, 255, 255, 0.25)";
+      const bgColor = selected ? "#431C5E" : "rgba(74, 32, 103, 0.8)";
+      return `
+        <div
+          data-funding-card
+          onclick="highlightFundingCard(this)"
+          style="border-color: ${borderColor}; background-color: ${bgColor};"
+          class="w-full text-left flex items-center justify-between gap-4 p-4 rounded-xl border-2 cursor-pointer transition-colors duration-150"
+        >
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-semibold text-white">${escapeHtml(label)}</div>
+            ${desc ? `<div class="text-xs text-white/90 mt-0.5">${escapeHtml(desc)}</div>` : ""}
+          </div>
+          <button
+            type="button"
+            onclick="event.stopPropagation(); ${onSelectCode}"
+            class="shrink-0 inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#5A287D] hover:bg-purple-50 active:scale-[0.97] cursor-pointer transition"
+          >
+            Select
+          </button>
+        </div>
+      `;
+    }
+
+    function renderRadioCard(name, value, label, desc, checked, onChangeCode, required = false) {
+      return `
+        <label class="group flex items-start gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition ${
+          checked
+            ? "border-white bg-[#431C5E] shadow-sm"
+            : "border-white/25 bg-[#4A2067]/80 hover:border-white/60 hover:bg-[#431C5E]/70"
+        }">
+          <input
+            type="radio"
+            name="${name}"
+            value="${escapeHtml(value)}"
+            ${checked ? "checked" : ""}
+            ${required ? "required aria-required=\"true\"" : ""}
+            onchange="${onChangeCode}"
+            class="mt-0.5 h-4 w-4 border-white accent-[#FFFFFF]"
+          />
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-semibold text-white">${escapeHtml(label)}</div>
+            ${desc ? `<div class="text-xs text-white mt-0.5">${escapeHtml(desc)}</div>` : ""}
+          </div>
+        </label>
+      `;
+    }
+
+    function renderTextInput(id, label, placeholder, value, type = "text", helper = "", required = true) {
+      const hasErr = Boolean(state.fieldErrors[id]);
+      return `
+        <div>
+          <label for="${id}" class="block text-sm font-semibold text-white mb-1">
+            ${escapeHtml(label)}${renderRequiredStar(required)}
+          </label>
+          ${helper ? `<p class="text-xs text-white mb-1.5">${escapeHtml(helper)}</p>` : ""}
+          <input
+            id="${id}"
+            type="${type}"
+            value="${escapeHtml(value)}"
+            placeholder="${escapeHtml(placeholder)}"
+            ${required ? "required aria-required=\"true\"" : ""}
+            oninput="updateField('${id}', this.value)"
+            class="w-full px-3.5 py-2.5 rounded-xl border ${
+              hasErr ? "border-red-300 ring-2 ring-red-300/40" : "border-white/30 focus:ring-white/40 focus:border-white"
+            } bg-[#431C5E] text-sm text-white placeholder:text-white/60 focus:outline-none focus:ring-2 transition"
+          />
+          ${renderFieldError(id)}
+        </div>
+      `;
+    }
+
+    function renderTextarea(id, label, helper, value, rows = 3, required = true) {
+      const hasErr = Boolean(state.fieldErrors[id]);
+      return `
+        <div>
+          <label for="${id}" class="block text-sm font-semibold text-white mb-1">
+            ${escapeHtml(label)}${renderRequiredStar(required)}
+          </label>
+          ${helper ? `<p class="text-xs text-white mb-1.5">${escapeHtml(helper)}</p>` : ""}
+          <textarea
+            id="${id}"
+            rows="${rows}"
+            placeholder="Write your response here..."
+            ${required ? "required aria-required=\"true\"" : ""}
+            oninput="updateField('${id}', this.value)"
+            class="w-full px-3.5 py-2.5 rounded-xl border ${
+              hasErr ? "border-red-300 ring-2 ring-red-300/40" : "border-white/30 focus:ring-white/40 focus:border-white"
+            } bg-[#431C5E] text-sm text-white placeholder:text-white/60 focus:outline-none focus:ring-2 transition resize-y"
+          >${escapeHtml(value)}</textarea>
+          ${renderFieldError(id)}
+        </div>
+      `;
+    }
+
+    window.updateField = function (key, value) {
+      state.data[key] = value;
+      clearError();
+      if (state.fieldErrors[key]) {
+        delete state.fieldErrors[key];
+        const errEl = document.getElementById(`err-${key}`);
+        if (errEl) errEl.remove();
+        const inputEl = document.getElementById(key);
+        if (inputEl) {
+          inputEl.classList.remove("border-red-300", "ring-2", "ring-red-300/40");
+          inputEl.classList.add("border-white/30");
+        }
+      }
+    };
+
+    window.toggleTermsAgreement = function (checked) {
+      state.data.termsAgreed = Boolean(checked);
+      clearError();
+
+      const label = document.getElementById("terms-agree-label");
+      if (!label) return;
+
+      if (state.data.termsAgreed) {
+        delete state.fieldErrors.termsAgreed;
+        const errEl = document.getElementById("err-termsAgreed");
+        if (errEl) errEl.remove();
+        label.classList.remove("border-white/25", "border-red-300", "bg-[#4A2067]/80", "hover:border-white/50");
+        label.classList.add("border-white", "bg-[#431C5E]");
+      } else {
+        label.classList.add("border-white/25", "bg-[#4A2067]/80", "hover:border-white/50");
+        label.classList.remove("border-white", "bg-[#431C5E]");
+      }
+    };
+
+    window.selectFundingType = function (val, autoProceed = false) {
+      state.data.fundingType = val;
+      clearError();
+      clearFieldErrors();
+      if (autoProceed) {
+        runWithDelay(() => goToStep(val === "Grant Funding" ? 3 : 18), null, elContent);
+      } else {
+        render();
+      }
+    };
+
+    window.startApplication = function () {
+      const btn = document.getElementById("btn-start-app");
+      const fadeArea = document.getElementById("landing-fade-area");
+      runWithDelay(() => goToStep(2), btn, fadeArea);
+    };
+
+    window.startOver = function () {
+      const btn = document.getElementById("btn-start-over");
+      const fadeArea = document.getElementById("confirm-fade-area");
+      runWithDelay(() => {
+        Object.keys(state.data).forEach(k => {
+          state.data[k] = typeof state.data[k] === "boolean" ? false : "";
+        });
+        state.history = [];
+        goToStep(1, false);
+      }, btn, fadeArea, CONFIG.RESET_DELAY_MS);
+    };
+
+    function getTermsHtml() {
+      const c = escapeHtml(CONFIG.COMPANY_NAME);
+      return `
+        <div class="space-y-4 text-xs sm:text-[13px] text-white leading-relaxed">
+          <div>
+            <h4 class="font-bold text-white">1.1 Independent Intermediary Role</h4>
+            <p>We operate solely as a facilitation platform and directory matchmaker connecting commercial entities and business owners ("Users") with potential third-party grantors, international funding organizations, foundations, and donors (collectively, "Donors").</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">1.2 No Affiliation</h4>
+            <p>${c} is not an affiliate, joint venture, representative, or official partner of the United Nations (UN), any governmental body, international development institution, or private foundation funding program.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">1.3 Limitation of Scope</h4>
+            <p>Our services are strictly limited to:</p>
+            <ul class="list-disc pl-5 mt-1 space-y-0.5">
+              <li>Link-up between Users and Grantors;</li>
+              <li>Initial review and document readiness assistance for grant applications;</li>
+              <li>Seamless payment deposit once the application is reviewed and approved.</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">2.1 No Guarantee of Approval or Funding</h4>
+            <p>${c} does not guarantee, warrant, or promise that the User will receive any grant, disbursement, or approval from any grantor. All grant discretion and decision-making powers rest entirely and exclusively with the respective grantors.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">2.2 Maximum Cap on Liability</h4>
+            <p>To the maximum extent permitted by applicable law, in no event shall the company, its directors, employees, or agents be liable for any indirect, incidental, special, consequential, or punitive damages.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">3.1 Truthfulness of Information</h4>
+            <p>The User warrants and represents that all documents, identity verification materials, tax records, financial statements, business plans, and project proposals submitted to ${c} or Grantors are complete, true, accurate, and original.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">3.2 Fraud &amp; Misrepresentation Prohibition</h4>
+            <p>Any submission of falsified documents, inflated financial figures, misrepresentation of ownership, or fraudulent applications will result in immediate termination of services. The User remains fully liable for any earned fees or legal damages arising from fraudulent disclosures.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">4.1 Non-Circumvention Obligation</h4>
+            <p>During the term of this Agreement and for a period of 12 months following termination, the User explicitly agrees not to directly or indirectly contact, negotiate with, apply to, or enter into grant arrangements with any Donor introduced or facilitated by the Company with the intent or effect of bypassing or avoiding the payment of Facilitation Fees due to ${c}.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">4.2 Audit Rights &amp; Proof of Funding</h4>
+            <p>In the event of a dispute regarding whether funding was obtained through an introduction made by the Company, the User hereby grants ${c} the right to request proof of grant source, award notices, and bank receipt documentation related to third-party grant income received.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">5.1 Company Proprietary Information</h4>
+            <p>All grant matching algorithms, proprietary databases, application frameworks, templates, and consulting materials provided by ${c} remain the exclusive intellectual property of ${c}.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">5.2 Confidentiality</h4>
+            <p>Both parties agree to hold all non-public business information, financial records, and proprietary strategies disclosed during the performance of these services in strict confidence.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">6.1a Success/Link-Up Fee Determination</h4>
+            <p>In consideration for the facilitation services provided by ${c}, the User agrees to pay the Company a processing/link-up fee calculated as [${escapeHtml(CONFIG.MIN_FEE_TEXT)}] ("Facilitation Fee").</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">6.1b Payment Trigger Event</h4>
+            <p>The Facilitation Fee becomes unconditionally earned by ${c} upon the occurrence of the following "Trigger Event":</p>
+            <ul class="list-disc pl-5 mt-1">
+              <li>Issuance of an official award notice or grant confirmation from the Grantor.</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">6.1c Payment Schedule &amp; Invoicing</h4>
+            <p>The Facilitation Fee shall be payable within 72 hours from the time of the Trigger Event, before the Grantor-User introduction. Invoices issued by the Company are due upon receipt.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">7.1 Governing Law</h4>
+            <p>This Agreement shall be governed by, interpreted, and construed in accordance with the laws of your country, state, and jurisdiction without regard to its conflict-of-law principles.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-white">7.2 Mandatory Informal Negotiation</h4>
+            <p>Prior to initiating formal legal action, the parties agree to make a good-faith attempt to resolve any dispute, claim, or controversy arising out of or relating to this Agreement through informal negotiation within thirty (30) days of written notice.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      try {
+        const step = state.currentStep;
+        const d = state.data;
+
+        elProgress.style.width = `${getProgressPercent(step)}%`;
+        const centerSteps = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 18, 99];
+        elMain.classList.toggle("justify-center", centerSteps.includes(step));
+
+        if (step === 1 || step === 99) {
+          elFooter.classList.add("hidden");
+        } else {
+          elFooter.classList.remove("hidden");
+          elBtnBack.classList.toggle("invisible", state.history.length === 0);
+          elBtnNext.classList.toggle("hidden", step === 2 || step === 18);
+          elBtnNextLabel.textContent = step === 10 ? "Submit" : step === 3 ? "Proceed to T&Cs" : "Continue";
+        }
+
+        let html = "";
+
+        switch (step) {
+          case 1:
+            html = `
+              <div class="text-center py-6 sm:py-10">
+                <div id="landing-fade-area" class="transition-all duration-200">
+                  <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${escapeHtml(CONFIG.BRAND_NAME)}</h1>
+                  <p class="mt-2 text-sm sm:text-base font-medium text-white">
+                    Finding The Right Funding. <a href="${CONFIG.WEBSITE_URL}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 text-white hover:opacity-85">Learn more.</a>
+                  </p>
+                </div>
+                <button
+                  id="btn-start-app"
+                  type="button"
+                  onclick="startApplication()"
+                  style="background-color: #FFFFFF; color: #5A287D;"
+                  class="mt-8 w-full sm:w-auto inline-flex items-center justify-center px-8 py-3.5 rounded-xl font-semibold text-sm shadow-md hover:bg-purple-50 active:scale-[0.98] transition disabled:opacity-80 disabled:cursor-not-allowed"
+                >
+                  Start Application
+                </button>
+              </div>
+            `;
+            break;
+
+          case 2:
+            html = `
+              ${renderSectionHeader("Choose your preferred funding type")}
+              <div class="grid gap-3">
+                ${FUNDING_OPTIONS.map((opt) =>
+                  renderFundingOptionCard(
+                    opt.id,
+                    opt.id,
+                    opt.desc,
+                    d.fundingType === opt.id,
+                    `selectFundingType('${opt.id}', true)`
+                  )
+                ).join("")}
+              </div>
+            `;
+            break;
+
+          case 18:
+            html = `
+              <div class="p-4 rounded-xl bg-white/10 border border-white/30 text-white text-xs sm:text-sm mb-5 flex items-start gap-2.5">
+                <svg class="w-5 h-5 shrink-0 mt-0.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                </svg>
+                <div>
+                  It looks like you selected an option we don't process on this form. Please select <strong>Grant Funding</strong> below to continue, or <a href="${CONFIG.WEBSITE_URL}" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-white">visit our website to explore other funding programs.</a>
+                </div>
+              </div>
+              <div class="grid gap-3">
+                ${renderFundingOptionCard(
+                  "Grant Funding",
+                  "Grant Funding",
+                  "Non-repayable funding for qualifying projects",
+                  false,
+                  "selectFundingType('Grant Funding', true)"
+                )}
+              </div>
+            `;
+            break;
+
+          case 3:
+            html = `
+              <div class="p-5 rounded-xl bg-[#431C5E]/80 border border-white/25 text-white text-sm leading-relaxed space-y-3">
+                <p>
+                  Grant funding is competitive and subject to third-party review criteria. Please review our Terms and Conditions carefully to understand our facilitation scope and service fees before proceeding.
+                </p>
+              </div>
+            `;
+            break;
+
+          case 4:
+            html = `
+              ${renderSectionHeader("TERMS AND CONDITIONS OF SERVICE")}
+              <div class="legal-scroll-frame">
+                <div class="legal-scroll">
+                  ${getTermsHtml()}
+                </div>
+              </div>
+              <label id="terms-agree-label" class="flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition ${
+                d.termsAgreed
+                  ? "border-white bg-[#431C5E]"
+                  : state.fieldErrors.termsAgreed
+                    ? "border-red-300 bg-[#4A2067]/80"
+                    : "border-white/25 bg-[#4A2067]/80 hover:border-white/50"
+              }">
+                <input
+                  type="checkbox"
+                  required
+                  aria-required="true"
+                  ${d.termsAgreed ? "checked" : ""}
+                  onchange="toggleTermsAgreement(this.checked)"
+                  class="mt-0.5 h-4 w-4 rounded border-white accent-[#FFFFFF]"
+                />
+                <span class="text-xs sm:text-sm text-white leading-snug">
+                  By checking "I Agree" below, or continuing to utilize <strong>${escapeHtml(CONFIG.BRAND_NAME)}</strong> services, the User confirms that they have read, understood, and agreed to all terms, disclaimers, and fee conditions contained in this Agreement.${renderRequiredStar(true)}
+                </span>
+              </label>
+              ${renderFieldError("termsAgreed")}
+            `;
+            break;
+
+          case 5:
+            html = `
+              ${renderSectionHeader("It's time to tell us about you and your project")}
+              <ul class="space-y-3 text-sm text-white bg-[#431C5E]/80 border border-white/25 rounded-xl p-5">
+                <li class="flex items-start gap-3">
+                  <span class="w-2 h-2 rounded-full bg-white shrink-0 mt-2"></span>
+                  <span>Your details and project plan help grantors understand your financial need and review your proposal fairly.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-2 h-2 rounded-full bg-white shrink-0 mt-2"></span>
+                  <span>Make sure all details are accurate before submitting.</span>
+                </li>
+              </ul>
+            `;
+            break;
+
+          case 6:
+            html = `
+              ${renderSectionHeader(
+                "Personal & Identity Details",
+                "This section helps us verify exactly who you are and ensures you meet the demographic or age requirements."
+              )}
+              <div class="space-y-4">
+                ${renderTextInput("fullName", "Full name", "e.g. Jane Doe", d.fullName, "text", "To verify your legal identity.", true)}
+                <div id="gender-group">
+                  <label class="block text-sm font-semibold text-white mb-1.5">Gender${renderRequiredStar(true)}</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    ${["Male", "Female", "Prefer not to say"].map(g => `
+                      <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border-2 cursor-pointer text-sm transition ${
+                        d.gender === g
+                          ? "border-white bg-[#431C5E] font-semibold text-white"
+                          : state.fieldErrors.gender
+                            ? "border-red-300 bg-[#4A2067]/80 text-white"
+                            : "border-white/25 bg-[#4A2067]/80 text-white hover:border-white/50"
+                      }">
+                        <input type="radio" name="gender" value="${g}" required aria-required="true" ${d.gender === g ? "checked" : ""} onchange="updateField('gender', '${g}'); render();" class="accent-[#FFFFFF]" />
+                        ${g}
+                      </label>
+                    `).join("")}
+                  </div>
+                  ${renderFieldError("gender")}
+                </div>
+                ${renderTextInput("dob", "Date of Birth", "", d.dob, "date", "To verify that you meet the age requirement.", true)}
+                ${renderTextInput("phone", "Phone Number", "+44 7700 900077", d.phone, "tel", "An active phone number.", true)}
+                ${renderTextInput("email", "Email Address", "name@example.com", d.email, "email", "A functional email address to reach you.", true)}
+                ${renderTextInput("address", "Home Address", "Street, City, Postcode", d.address, "text", "Your current home address.", true)}
+              </div>
+            `;
+            break;
+
+          case 7:
+            html = `
+              ${renderSectionHeader(
+                "Financial Need & Background",
+                "Grants are \"project-based\", meaning Grantors (Donors) want to ensure funds go to applicants who genuinely need them for their project."
+              )}
+              <div class="space-y-4">
+                <div id="employment-group">
+                  <label class="block text-sm font-semibold text-white mb-1">Employment Status${renderRequiredStar(true)}</label>
+                  <p class="text-xs text-white mb-2">Are you working part-time, full-time, or are you unemployed?</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    ${["Full time", "Part time", "Unemployed"].map(s => `
+                      <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border-2 cursor-pointer text-sm transition ${
+                        d.employmentStatus === s
+                          ? "border-white bg-[#431C5E] font-semibold text-white"
+                          : state.fieldErrors.employmentStatus
+                            ? "border-red-300 bg-[#4A2067]/80 text-white"
+                            : "border-white/25 bg-[#4A2067]/80 text-white hover:border-white/50"
+                      }">
+                        <input type="radio" name="employmentStatus" value="${s}" required aria-required="true" ${d.employmentStatus === s ? "checked" : ""} onchange="updateField('employmentStatus', '${s}'); render();" class="accent-[#FFFFFF]" />
+                        ${s}
+                      </label>
+                    `).join("")}
+                  </div>
+                  ${renderFieldError("employmentStatus")}
+                </div>
+                ${renderTextInput("occupation", "Occupation", "e.g. Community Organizer, Software Engineer", d.occupation, "text", "What do you do for a living?", true)}
+              </div>
+            `;
+            break;
+
+          case 8:
+            html = `
+              ${renderSectionHeader(
+                "Project Identification",
+                "A quick snapshot so the Grantors (Donors) immediately understand what you want to do."
+              )}
+              <div class="space-y-4">
+                <div id="project-type-group">
+                  <label class="block text-sm font-semibold text-white mb-1">Project Type${renderRequiredStar(true)}</label>
+                  <p class="text-xs text-white mb-2">New or existing project.</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${["New Project", "Existing Project"].map(pt =>
+                      renderRadioCard("projectType", pt, pt, "", d.projectType === pt, `updateField('projectType', '${pt}'); render();`, true)
+                    ).join("")}
+                  </div>
+                  ${renderFieldError("projectType")}
+                </div>
+                ${renderTextInput("projectTitle", "Project Title", "e.g. Clean Water Community Hub", d.projectTitle, "text", "The name of your project.", true)}
+                ${renderTextInput("targetLocation", "Target Location", "Exact address where the project will take place", d.targetLocation, "text", "The exact address where the project will take place.", true)}
+                <div id="budget-range-group">
+                  <label class="block text-sm font-semibold text-white mb-1">Total Budget Range${renderRequiredStar(true)}</label>
+                  <p class="text-xs text-white mb-2">The range of money you need for your project.</p>
+                  <div class="grid gap-2">
+                    ${BUDGET_RANGES.map(range => `
+                      <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border-2 cursor-pointer text-sm transition ${
+                        d.budgetRange === range
+                          ? "border-white bg-[#431C5E] font-semibold text-white"
+                          : state.fieldErrors.budgetRange
+                            ? "border-red-300 bg-[#4A2067]/80 text-white"
+                            : "border-white/25 bg-[#4A2067]/80 text-white hover:border-white/50"
+                      }">
+                        <input type="radio" name="budgetRange" value="${escapeHtml(range)}" required aria-required="true" ${d.budgetRange === range ? "checked" : ""} onchange="updateField('budgetRange', '${escapeHtml(range)}'); render();" class="accent-[#FFFFFF]" />
+                        ${escapeHtml(range)}
+                      </label>
+                    `).join("")}
+                  </div>
+                  ${renderFieldError("budgetRange")}
+                </div>
+                ${renderTextInput("exactAmount", "Exact Amount Requested", "e.g. £42,500", d.exactAmount, "text", "The total amount of money you need for your project.", true)}
+              </div>
+            `;
+            break;
+
+          case 9:
+            html = `
+              ${renderSectionHeader(
+                "Budget & Financial Breakdown",
+                "Don't enter a single lump sum—break down the costs across each category."
+              )}
+              <div class="space-y-4">
+                ${renderTextInput("directCosts", "Direct Project Costs", "e.g. £25,000 for equipment & supplies", d.directCosts, "text", "e.g. Tuition fees per student, textbook costs, specific medical equipment, and so on.", true)}
+                ${renderTextInput("operationalCosts", "Operational/Logistics Costs", "e.g. £10,000 for transport & rentals", d.operationalCosts, "text", "e.g. Transportation to move materials to the target location, rentals for the project, and so on.", true)}
+                ${renderTextInput("personnelCosts", "Personnel Costs", "e.g. £7,500 for volunteer stipends", d.personnelCosts, "text", "Small stipends or allowances for employees or volunteers helping you execute the project.", true)}
+              </div>
+            `;
+            break;
+
+          case 10:
+            html = `
+              ${renderSectionHeader(
+                "Why? — Help the Grantors Pick You",
+                "This is the most important section because it is where you stand out from hundreds of other applicants. Help the Grantors pick you."
+              )}
+              <div class="space-y-4">
+                ${renderTextarea("objectives", "Project Objectives", "What concrete, measurable things will you accomplish?", d.objectives, 3, true)}
+                ${renderTextarea("publicBenefit", "Public Benefit", "What will the public benefit from your project?", d.publicBenefit, 3, true)}
+                ${renderTextarea("monitoringEvaluation", "Monitoring & Evaluation (M&E)", "How will you prove to the Grantor (Donor) that the project was a success?", d.monitoringEvaluation, 3, true)}
+                ${renderTextarea("sustainability", "Sustainability", "How will this project continue once the grant money is finished?", d.sustainability, 3, true)}
+              </div>
+            `;
+            break;
+
+          case 99:
+            html = `
+              <div class="text-center py-4 sm:py-6">
+                <div id="confirm-fade-area" class="transition-all duration-200">
+                  <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-white text-[#5A287D] flex items-center justify-center shadow-sm">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <h1 class="text-2xl font-extrabold text-white tracking-tight">Application Submitted!</h1>
+                  <p class="mt-2 text-sm text-white max-w-md mx-auto">
+                    Thank you, <strong>${escapeHtml(d.fullName || "Applicant")}</strong>. Your application has been successfully submitted for direct Grantor review, which typically takes 24 to 72 hours. You’ll receive an email notification as soon as it’s selected. If you don't see an update after 72 hours, please check your promotions, updates, or spam folder.
+                  </p>
+                </div>
+
+                <button
+                  id="btn-start-over"
+                  type="button"
+                  onclick="startOver()"
+                  style="background-color: #FFFFFF; color: #5A287D;"
+                  class="mt-6 inline-flex items-center justify-center px-6 py-3 rounded-xl font-semibold text-sm shadow-sm hover:bg-purple-50 active:scale-[0.98] transition disabled:opacity-80 disabled:cursor-not-allowed"
+                >
+                  Done
+                </button>
+              </div>
+            `;
+            break;
+        }
+
+        elContent.innerHTML = html;
+      } catch (err) {
+        elContent.innerHTML = `
+          <div class="p-4 rounded-xl bg-white/10 border border-white/30 text-white text-sm">
+            <strong>Unable to render view:</strong> ${escapeHtml(err && err.message ? err.message : "Unexpected error")}
+          </div>
+        `;
+      }
+    }
+
+    elBtnBack.addEventListener("click", goBack);
+
+    elBtnNext.addEventListener("click", () => {
+      const step = state.currentStep;
+
+      if ([4, 6, 7, 8, 9, 10].includes(step)) {
+        const check = validateStep(step);
+        if (!check.ok) {
+          showInlineFieldError(check.field, check.msg, check.scrollId || check.focusId);
+          return;
+        }
+      }
+
+      switch (step) {
+        case 3:
+          return runWithDelay(() => goToStep(4), elBtnNext, elContent);
+        case 4:
+          return runWithDelay(() => goToStep(5), elBtnNext, elContent);
+        case 5:
+          return runWithDelay(() => goToStep(6), elBtnNext, elContent);
+        case 6:
+          return runWithDelay(() => goToStep(7), elBtnNext, elContent);
+        case 7:
+          return runWithDelay(() => goToStep(8), elBtnNext, elContent);
+        case 8:
+          return runWithDelay(() => goToStep(9), elBtnNext, elContent);
+        case 9:
+          return runWithDelay(() => goToStep(10), elBtnNext, elContent);
+        case 10:
+          return openConsentModal();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
